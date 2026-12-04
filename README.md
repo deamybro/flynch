@@ -1,0 +1,27 @@
+# FLYNCH
+
+FLYNCH is a cross-chain market-integrity layer for Base and Unichain. It combines local,
+synchronous maker-risk caps with Reactive Omni coordination so that stale cross-chain fills can
+be restricted and voided without making safety depend on callback speed.
+
+Owner: [deamybro](https://github.com/deamybro)
+
+## Current status
+
+The repository is being built phase-by-phase. Phase gates and live-chain evidence are recorded in
+[`docs/BUILD_LOG.md`](docs/BUILD_LOG.md). Nothing is described as deployed or proven until a real
+transaction or reproducible test is linked there.
+
+## Build
+
+```bash
+forge install foundry-rs/forge-std@v1.11.0 \
+  OpenZeppelin/openzeppelin-contracts@v5.5.0 \
+  Reactive-Network/reactive-lib-omni@rev=3ade0dcf1d27e67e5783ef807e73a1b9e0c0cce8 \
+  --no-git --shallow
+forge build
+forge test
+```
+
+Copy `.env.example` to `.env` only for local use. Never commit private keys.
+

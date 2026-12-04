@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+out/
+cache/
+broadcast/
+node_modules/
+lib/
+.next/
+coverage/
+evidence/**/*.tmp
+
