@@ -19,4 +19,16 @@
 - Added reentrancy protection around escrow token transfers and bounded the base-size signed cast.
 - Phase 0 is not complete: a live Base → Lasna → Unichain probe and callback-gas probe remain.
 
+## 2026-12-04 — Phase 0 probe prepared
+
+- Added `ProbeEmitter`, `ProbeReactive`, and `ProbeReceiver` for the live Base Sepolia → Lasna →
+  Unichain Sepolia gate.
+- The reactive contract uses `requestCallbackV_1_0` with the required zero-address placeholder and a
+  200,000 gas callback request.
+- Added authenticated callback simulation with a mock system contract etched at the library's
+  canonical `SYSTEM` address.
+- Added separate deployment and send scripts plus `docs/PHASE0_PROBE.md`.
+- Latest local run: 10 tests passed, 0 failed, 0 skipped.
+- Live status remains UNPROVEN because `.env` and funded testnet deployment accounts are absent.
+
 

@@ -25,3 +25,6 @@ forge test
 
 Copy `.env.example` to `.env` only for local use. Never commit private keys.
 
+The current deployment gate is documented in
+[`docs/PHASE0_PROBE.md`](docs/PHASE0_PROBE.md).
+
