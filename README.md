@@ -8,9 +8,10 @@ Owner: [deamybro](https://github.com/deamybro)
 
 ## Current status
 
-The repository is being built phase-by-phase. Phase gates and live-chain evidence are recorded in
-[`docs/BUILD_LOG.md`](docs/BUILD_LOG.md). Nothing is described as deployed or proven until a real
-transaction or reproducible test is linked there.
+The repository is being built phase-by-phase. Phase 0 is complete: a live Base Sepolia event
+triggered a Lasna Reactive execution and an authenticated Unichain Sepolia callback in 3 seconds.
+Phase gates and live-chain evidence are recorded in [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md), with
+the compact transaction chain in [`docs/JUDGE.md`](docs/JUDGE.md).
 
 ## Build
 

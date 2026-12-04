@@ -25,7 +25,17 @@ latest succeeded and returned non-empty bytecode.
 
 ## Deployed FLYNCH contracts
 
-None yet.
+| Component | Chain | Address | Deployment transaction |
+|---|---|---|---|
+| `ProbeEmitter` | Base Sepolia | `0x6A897dbB6FFE327B3B7E0Db87b1212f563d844Ef` | `0xa4d3bcf2da56d354f012acf5717e7e138956babcdb827c5d58e07ebf073b9605` |
+| `ProbeReceiver` | Unichain Sepolia | `0xcc3f5427dCc4aEE429F6A75A9a61941C5F8C5696` | `0xb8c9bc904ea3a7ba2c24d2c2b2e4ca8c2b077d4f2afa94acf081eae5f6d4ebc3` |
+| `ProbeReactive` | Lasna | `0xcc3f5427dCc4aEE429F6A75A9a61941C5F8C5696` | `0x2f39783f1d8ec46ebc583a15b5f542f699aa557ffc8148646e4989051f44bd6f` |
+
+The receiver and reactive contract intentionally share an address because both were deployed by
+the same account at nonce 2 on their respective chains. Runtime code was confirmed non-empty on
+both chains. The earlier nonce-0 receiver/reactive probe at
+`0x6A897dbB6FFE327B3B7E0Db87b1212f563d844Ef` is superseded because its 200,000-gas callback
+request lacked sufficient proxy overhead headroom.
 
 ## Dependency sources
 

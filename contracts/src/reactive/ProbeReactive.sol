@@ -7,7 +7,10 @@ import { ISystemContract } from "reactive-lib/interfaces/ISystemContract.sol";
 import { ProbeReceiver } from "../chain/ProbeReceiver.sol";
 
 contract ProbeReactive is AbstractReactive {
-    uint64 public constant CALLBACK_GAS_LIMIT = 200_000;
+    // The callback proxy keeps gas for accounting and settlement. The receiver
+    // performs four first-time storage writes, so 200k is too close to the
+    // proxy overhead on Unichain Sepolia.
+    uint64 public constant CALLBACK_GAS_LIMIT = 500_000;
     uint256 public constant PING_TOPIC = uint256(keccak256("Ping(bytes32,uint256)"));
 
     uint256 public immutable originChainId;

@@ -101,7 +101,7 @@ contract ProbeReactiveTest is Test {
 
         assertEq(system.callbackChainId(), UNICHAIN_SEPOLIA);
         assertEq(system.callbackRecipient(), address(receiver));
-        assertEq(system.callbackGasLimit(), 200_000);
+        assertEq(system.callbackGasLimit(), 500_000);
 
         // Reactive Network overwrites the first address placeholder with the reactive sender.
         bytes memory deliveredPayload = abi.encodeWithSelector(

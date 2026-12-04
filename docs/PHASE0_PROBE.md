@@ -1,7 +1,7 @@
 # Phase 0 Reactive Omni probe
 
 The gate is a real Base Sepolia `Ping` event that causes `ProbeReactive` on Lasna to request a
-200,000-gas V1 callback to `ProbeReceiver` on Unichain Sepolia. The receiver accepts calls only from
+500,000-gas V1 callback to `ProbeReceiver` on Unichain Sepolia. The receiver accepts calls only from
 the verified Unichain callback proxy and only when the injected sender is the deployed reactive
 contract.
 
@@ -26,13 +26,13 @@ forge script contracts/script/DeployProbeReceiver.s.sol:DeployProbeReceiver \
   --rpc-url unichain_sepolia --broadcast
 
 forge script contracts/script/DeployProbeReactive.s.sol:DeployProbeReactive \
-  --rpc-url lasna --broadcast --gas-limit 800000
+  --rpc-url lasna --broadcast --gas-limit 3000000 --gas-price 112000000000
 
 forge script contracts/script/SendProbe.s.sol:SendProbe \
   --rpc-url base_sepolia --broadcast
 ```
 
 Record the origin, Lasna reaction, and Unichain callback transaction hashes in `BUILD_LOG.md` only
-after verifying their receipts and contract state. The Phase 0 gate remains open until the complete
-live path succeeds.
+after verifying their receipts and contract state. The successful run is recorded in
+`BUILD_LOG.md` and `JUDGE.md`.
 
