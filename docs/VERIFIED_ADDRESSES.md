@@ -30,12 +30,27 @@ latest succeeded and returned non-empty bytecode.
 | `ProbeEmitter` | Base Sepolia | `0x6A897dbB6FFE327B3B7E0Db87b1212f563d844Ef` | `0xa4d3bcf2da56d354f012acf5717e7e138956babcdb827c5d58e07ebf073b9605` |
 | `ProbeReceiver` | Unichain Sepolia | `0xcc3f5427dCc4aEE429F6A75A9a61941C5F8C5696` | `0xb8c9bc904ea3a7ba2c24d2c2b2e4ca8c2b077d4f2afa94acf081eae5f6d4ebc3` |
 | `ProbeReactive` | Lasna | `0xcc3f5427dCc4aEE429F6A75A9a61941C5F8C5696` | `0x2f39783f1d8ec46ebc583a15b5f542f699aa557ffc8148646e4989051f44bd6f` |
+| `FlynchQuota` | Base Sepolia | `0x0692A5FF851C1D41454e42e5C7C23f6A92770d2a` | `0x0fa6f0d694f19c9da22ffd14ef15301a6b0f2970a7c8cbf791b30bee9d483130` |
+| `FlynchQuoteBook` | Base Sepolia | `0x344Fe94950d4882D1441EA22f78833D8aDf26aFf` | `0xf0e196c3997f4ad15eaaefc070d9f30384d8a5d85aff133219480b1fbf7f8fb0` |
+| `FlynchMarket` | Base Sepolia | `0x47d985839CD603362C0bbe149eBA3497B30D7355` | `0xbcf14afc7946e021daa493b5b71efca3ce0e26b42bfd0e173ee41d8800b1f2bb` |
+| `FlynchControl` | Base Sepolia | `0x8608AD336984FA34f010680349dcEe5FEa90e238` | `0x90d5932334ae8084638ef58fd0783d0c7af8ea5be50b634aeeee832c1295fec4` |
+| `FlynchReferencePool` | Base Sepolia | `0x16c068BdE9ee3F4F6A0268f4B9939D1e1086Fa80` | `0xba5a361ff660e28eace820d2f8bcace4688b5b4995891b8d9bc7b107aea39847` |
+| `FlynchQuota` | Unichain Sepolia | `0x344Fe94950d4882D1441EA22f78833D8aDf26aFf` | `0xe6137c5f9655665b9b3be61723e9f30d745f27a390e92331c0bae5f20252d0fe` |
+| `FlynchQuoteBook` | Unichain Sepolia | `0x47d985839CD603362C0bbe149eBA3497B30D7355` | `0x437df9368f302fb18a14517b2484abd1c0b8111006706e9147f94f5fbd1b3c92` |
+| `FlynchMarket` | Unichain Sepolia | `0x8608AD336984FA34f010680349dcEe5FEa90e238` | `0xd8ad3ae6526910c0abb55e103409727c7930283746e12fd984641d5cc5d7186b` |
+| `FlynchControl` | Unichain Sepolia | `0x16c068BdE9ee3F4F6A0268f4B9939D1e1086Fa80` | `0xdc78b58dcaf17aa5023f8e9489a25ac95bbd1608ebb3c89442e592fa2e5eb39b` |
+| `FlynchReferencePool` | Unichain Sepolia | `0xFB4Ac0Cb9Eef85b1732e2e8a6a5f7bc316755717` | `0x6d336c1b4dec9e3ad141d4df14e14994d04d88db9cf1bb31d7b3b25c7a7c0850` |
+| `FlynchDesk` | Lasna | `0xebD4831E143907339F34c43cDD5f752Ac2779b98` | `0xfe930a3e4821a191abb4c995c26098259a55c19df1bf90cf94044aa8c8e0955f` |
+| `FlynchWatchdog` | Lasna | `0x87225B02CEB9a6152bD258af52b6b90E6A45058C` | `0xe5567a67ceea3571243f52b3bfdb1d457360229e4f2fb4dbecfabd2c1c378274` |
 
 The receiver and reactive contract intentionally share an address because both were deployed by
 the same account at nonce 2 on their respective chains. Runtime code was confirmed non-empty on
 both chains. The earlier nonce-0 receiver/reactive probe at
 `0x6A897dbB6FFE327B3B7E0Db87b1212f563d844Ef` is superseded because its 200,000-gas callback
 request lacked sufficient proxy overhead headroom.
+
+An earlier Desk/Watchdog pair (`0x89F753…` / `0x183b77…`) is superseded. Registry inspection showed
+that version retained idle Cron10 subscriptions; the final pair above uses dynamic subscriptions.
 
 ## Dependency sources
 

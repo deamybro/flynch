@@ -1,0 +1,2 @@
+import { chains,fmt,maker,riskAbi } from "./common.js";
+const rows=[];for(const[name,chain]of Object.entries(chains)){const r=await chain.client.readContract({address:chain.quota,abi:riskAbi,functionName:"riskOf",args:[maker]});rows.push({chain,network:name,allocated:fmt(r.allocated),used:fmt(r.used),state:Number(r.state),epoch:Number(r.epoch),maxFill:fmt(r.restrictedMaxFill)});}console.table(rows.map(({chain:_,...row})=>row));

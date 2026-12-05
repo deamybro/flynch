@@ -59,6 +59,27 @@ contract FlynchQuotaTest is Test {
         assertEq(uint8(quota.riskOf(maker).state), uint8(FlynchTypes.MakerState.Normal));
     }
 
+    function testRevokeCannotReduceBelowCommittedAndGrantRestoresCapacity() external {
+        vm.prank(quoteBook);
+        quota.authorize(maker, 40_000 ether, 1 ether);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                FlynchQuota.RevokeExceedsFreeAllocation.selector, 70_000 ether, 60_000 ether
+            )
+        );
+        vm.prank(control);
+        quota.revokeBudget(maker, 70_000 ether, 1);
+
+        vm.prank(control);
+        quota.revokeBudget(maker, 60_000 ether, 1);
+        assertEq(quota.riskOf(maker).allocated, 40_000 ether);
+
+        vm.prank(control);
+        quota.grantBudget(maker, 20_000 ether, 2);
+        assertEq(quota.riskOf(maker).allocated, 60_000 ether);
+    }
+
     function _setState(FlynchTypes.MakerState state_, uint256 maxFill_, uint64 epoch_) internal {
         vm.prank(control);
         quota.setState(

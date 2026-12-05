@@ -14,6 +14,8 @@ contract FlynchQuota is Ownable {
         uint64 stateExpiry;
         uint64 epoch;
         uint256 restrictedMaxFill;
+        uint64 voidAfterTime;
+        uint256 voidThreshold;
     }
 
     address public quoteBook;
@@ -27,6 +29,8 @@ contract FlynchQuota is Ownable {
     error MakerFrozen(address maker);
     error PositionNotReduced(int256 beforePosition, int256 afterPosition);
     error StaleEpoch(uint64 received, uint64 current);
+    error ReservationExceeded(uint256 requested, uint256 reserved);
+    error RevokeExceedsFreeAllocation(uint256 requested, uint256 freeAllocation);
 
     event QuoteBookSet(address indexed quoteBook);
     event ControlSet(address indexed control);
@@ -86,9 +90,61 @@ contract FlynchQuota is Ownable {
         return risk.allocated - risk.used - risk.reserved;
     }
 
+    function reserve(address maker_, uint256 notional_) external onlyQuoteBook {
+        _expireState(maker_);
+        Risk storage risk = _risk[maker_];
+        uint256 free = risk.allocated - risk.used - risk.reserved;
+        if (notional_ > free) revert AllocationExceeded(notional_, free);
+        risk.reserved += notional_;
+        emit QuotaChanged(maker_, risk.allocated, risk.used, risk.reserved);
+    }
+
+    function releaseReservation(address maker_, uint256 notional_) external onlyQuoteBook {
+        Risk storage risk = _risk[maker_];
+        if (notional_ > risk.reserved) {
+            revert ReservationExceeded(notional_, risk.reserved);
+        }
+        risk.reserved -= notional_;
+        emit QuotaChanged(maker_, risk.allocated, risk.used, risk.reserved);
+    }
+
     function authorize(address maker_, uint256 notional_, int256 deltaBase_)
         external
         onlyQuoteBook
+    {
+        _authorize(maker_, notional_, deltaBase_, false);
+    }
+
+    function authorizeReserved(address maker_, uint256 notional_, int256 deltaBase_)
+        external
+        onlyQuoteBook
+    {
+        _authorize(maker_, notional_, deltaBase_, true);
+    }
+
+    function releaseExposure(address maker_, uint256 notional_, int256 deltaBase_)
+        external
+        onlyQuoteBook
+    {
+        Risk storage risk = _risk[maker_];
+        if (notional_ > risk.used) revert AllocationExceeded(notional_, risk.used);
+        risk.used -= notional_;
+        risk.netBase -= deltaBase_;
+        emit QuotaChanged(maker_, risk.allocated, risk.used, risk.reserved);
+    }
+
+    function shouldVoid(address maker_, uint64 fillTime_, uint256 notional_)
+        external
+        view
+        returns (bool)
+    {
+        Risk memory risk = _risk[maker_];
+        return risk.voidAfterTime != 0 && fillTime_ > risk.voidAfterTime
+            && notional_ > risk.voidThreshold;
+    }
+
+    function _authorize(address maker_, uint256 notional_, int256 deltaBase_, bool reserved_)
+        internal
     {
         _expireState(maker_);
         Risk storage risk = _risk[maker_];
@@ -106,9 +162,14 @@ contract FlynchQuota is Ownable {
             revert PositionNotReduced(risk.netBase, nextNetBase);
         }
 
-        uint256 committed = risk.used + risk.reserved;
-        if (notional_ > risk.allocated - committed) {
-            revert AllocationExceeded(notional_, risk.allocated - committed);
+        if (reserved_) {
+            if (notional_ > risk.reserved) {
+                revert ReservationExceeded(notional_, risk.reserved);
+            }
+            risk.reserved -= notional_;
+        } else {
+            uint256 free = risk.allocated - risk.used - risk.reserved;
+            if (notional_ > free) revert AllocationExceeded(notional_, free);
         }
 
         risk.used += notional_;
@@ -130,7 +191,29 @@ contract FlynchQuota is Ownable {
         risk.state = state_;
         risk.stateExpiry = expiry_;
         risk.restrictedMaxFill = restrictedMaxFill_;
+        if (triggerTime_ > risk.voidAfterTime) {
+            risk.voidAfterTime = uint64(triggerTime_);
+            risk.voidThreshold = restrictedMaxFill_;
+        }
         emit StateChanged(maker_, state_, expiry_, epoch_, triggerTime_);
+    }
+
+    function revokeBudget(address maker_, uint256 amount_, uint64 epoch_) external onlyControl {
+        Risk storage risk = _risk[maker_];
+        if (epoch_ < risk.epoch) revert StaleEpoch(epoch_, risk.epoch);
+        uint256 free = risk.allocated - risk.used - risk.reserved;
+        if (amount_ > free) revert RevokeExceedsFreeAllocation(amount_, free);
+        risk.epoch = epoch_;
+        risk.allocated -= amount_;
+        emit QuotaChanged(maker_, risk.allocated, risk.used, risk.reserved);
+    }
+
+    function grantBudget(address maker_, uint256 amount_, uint64 epoch_) external onlyControl {
+        Risk storage risk = _risk[maker_];
+        if (epoch_ < risk.epoch) revert StaleEpoch(epoch_, risk.epoch);
+        risk.epoch = epoch_;
+        risk.allocated += amount_;
+        emit QuotaChanged(maker_, risk.allocated, risk.used, risk.reserved);
     }
 
     function _expireState(address maker_) internal {

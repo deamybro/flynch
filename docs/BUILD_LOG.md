@@ -54,4 +54,28 @@
 - Phase 0 is complete. Product-level breach restriction and refund claims remain gated on later
   live scenarios.
 
+## 2026-12-05 — P0/P1 deployment and live risk proof
+
+- Added reservation-aware quotas, voidable five-second fill escrow, global six-bucket aggregation,
+  ordered dual-chain state callbacks, watchdog retries, safe revoke-before-grant rebalancing, binary
+  event markets, price-move restrictions, and deterministic reference events.
+- Detected and fixed idle Cron10 reserve drain before accepting the deployment. The final Desk and
+  Watchdog subscribe dynamically only while work is pending; the earlier pair is superseded.
+- Deployed the final stacks to Base Sepolia, Unichain Sepolia, and Reactive Lasna. Both destination
+  controls point to watchdog `0x87225B02CEB9a6152bD258af52b6b90E6A45058C`.
+- Funded the final Desk and Watchdog with 0.1 lREACT each and both controls with 0.0005 test ETH.
+  The system and callback-proxy debt checks all returned zero.
+- Live fill `0x2e98cc46c79b40293d4b8188f99fd4748caebae9340789f65efe710a433d0271`
+  raised Base exposure to 55k and caused command
+  `0xfbc8866290afd7313403deb580ab0153696c68160789f0e62e7fadc9bad3fa26`.
+- Base acknowledged in `0x831462effd66dd117291aea9943b6d4c380aee97a79685001b781dbab47239f4`;
+  Unichain acknowledged in
+  `0xf4596ffa84ca4b9348aee0caa5b69a3ab6c1e3b8bfc4558c21f01865612407b0`.
+- Base price move `0xf62053705baafc94f6fe76d9c1923f4e63e6831f1de264e0792af8ac9b446575`
+  advanced Unichain to epoch 3, state `Restricted`, with a 5k maximum. A correctly signed 6k fill
+  simulation reverted with `RestrictedFillTooLarge` (`0x3a0d2526`).
+- Added a production-building Next.js dashboard, TypeScript maker/attacker/late-bettor bots, and a
+  reproducible 60-runs-per-variant simulation benchmark. The benchmark is not labelled as live.
+- Verification: `forge test -q`, dashboard `next build`, and bot `tsc --noEmit` all pass.
+
 

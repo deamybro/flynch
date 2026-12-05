@@ -1,0 +1,1 @@
+{"name":"flynch-dashboard","private":true,"version":"1.0.0","scripts":{"dev":"next dev","build":"next build","start":"next start","typecheck":"tsc --noEmit"},"dependencies":{"next":"16.5.0","react":"19.3.1","react-dom":"19.3.1","viem":"^2.58.10"},"devDependencies":{"@types/node":"^24.10.0","@types/react":"^19.2.0","@types/react-dom":"^19.2.0","typescript":"7.0.2"}}

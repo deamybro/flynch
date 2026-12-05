@@ -33,6 +33,7 @@ contract FlynchQuoteBook is EIP712, ReentrancyGuard {
     uint64 public immutable escrowWindow;
     mapping(address maker => bool) public registeredMaker;
     mapping(address maker => mapping(uint256 nonce => bool)) public nonceUsed;
+    mapping(address maker => mapping(uint256 nonce => uint256)) public reservedNotional;
     mapping(bytes32 fillId => EscrowedFill) public fills;
 
     error MakerNotRegistered(address maker);
@@ -43,6 +44,8 @@ contract FlynchQuoteBook is EIP712, ReentrancyGuard {
     error NonceUnavailable(address maker, uint256 nonce);
     error EscrowStillActive(uint64 finalizeAfter, uint64 currentTime);
     error FillNotPending(bytes32 fillId);
+    error FillNotVoidable(bytes32 fillId);
+    error ReservationTooSmall(uint256 required, uint256 reserved);
 
     event MakerRegistered(address indexed maker, address[] wallets);
     event QuoteCancelled(address indexed maker, uint256 indexed nonce);
@@ -57,6 +60,8 @@ contract FlynchQuoteBook is EIP712, ReentrancyGuard {
         uint256 chainId
     );
     event FillFinalized(bytes32 indexed fillId);
+    event FillVoided(bytes32 indexed fillId, uint256 triggerTime);
+    event QuoteReserved(address indexed maker, uint256 indexed nonce, uint256 notional);
 
     constructor(FlynchQuota quota_, uint64 escrowWindow_) EIP712("FLYNCH RFQ", "1") {
         quota = quota_;
@@ -69,8 +74,23 @@ contract FlynchQuoteBook is EIP712, ReentrancyGuard {
     }
 
     function cancelQuote(uint256 nonce_) external {
+        uint256 reservation = reservedNotional[msg.sender][nonce_];
+        if (reservation != 0) {
+            delete reservedNotional[msg.sender][nonce_];
+            quota.releaseReservation(msg.sender, reservation);
+        }
         nonceUsed[msg.sender][nonce_] = true;
         emit QuoteCancelled(msg.sender, nonce_);
+    }
+
+    function reserveQuote(uint256 nonce_, uint256 notional_) external {
+        if (!registeredMaker[msg.sender]) revert MakerNotRegistered(msg.sender);
+        if (nonceUsed[msg.sender][nonce_] || reservedNotional[msg.sender][nonce_] != 0) {
+            revert NonceUnavailable(msg.sender, nonce_);
+        }
+        quota.reserve(msg.sender, notional_);
+        reservedNotional[msg.sender][nonce_] = notional_;
+        emit QuoteReserved(msg.sender, nonce_, notional_);
     }
 
     function quoteDigest(FlynchTypes.Quote calldata quote_) external view returns (bytes32) {
@@ -100,7 +120,19 @@ contract FlynchQuoteBook is EIP712, ReentrancyGuard {
         nonceUsed[quote_.maker][quote_.nonce] = true;
         uint256 notionalQuote = sizeBase_ * quote_.price / 1e18;
         int256 deltaBase = quote_.makerSellsBase ? -int256(sizeBase_) : int256(sizeBase_);
-        quota.authorize(quote_.maker, notionalQuote, deltaBase);
+        uint256 reservation = reservedNotional[quote_.maker][quote_.nonce];
+        if (reservation != 0) {
+            if (notionalQuote > reservation) {
+                revert ReservationTooSmall(notionalQuote, reservation);
+            }
+            delete reservedNotional[quote_.maker][quote_.nonce];
+            quota.authorizeReserved(quote_.maker, notionalQuote, deltaBase);
+            if (reservation > notionalQuote) {
+                quota.releaseReservation(quote_.maker, reservation - notionalQuote);
+            }
+        } else {
+            quota.authorize(quote_.maker, notionalQuote, deltaBase);
+        }
 
         fillId = keccak256(abi.encode(block.chainid, quote_.nonce));
         fills[fillId] = EscrowedFill({
@@ -155,6 +187,30 @@ contract FlynchQuoteBook is EIP712, ReentrancyGuard {
             IERC20(pending.baseToken).safeTransfer(pending.maker, pending.sizeBase);
         }
         emit FillFinalized(fillId_);
+    }
+
+    function voidFill(bytes32 fillId_) external nonReentrant {
+        EscrowedFill storage pending = fills[fillId_];
+        if (pending.maker == address(0) || pending.finalized || pending.voided) {
+            revert FillNotPending(fillId_);
+        }
+        if (!quota.shouldVoid(pending.maker, pending.fillTime, pending.notionalQuote)) {
+            revert FillNotVoidable(fillId_);
+        }
+        pending.voided = true;
+        int256 deltaBase = pending.makerSellsBase
+            ? -int256(pending.sizeBase)
+            : int256(pending.sizeBase);
+        quota.releaseExposure(pending.maker, pending.notionalQuote, deltaBase);
+
+        if (pending.makerSellsBase) {
+            IERC20(pending.baseToken).safeTransfer(pending.maker, pending.sizeBase);
+            IERC20(pending.quoteToken).safeTransfer(pending.taker, pending.notionalQuote);
+        } else {
+            IERC20(pending.quoteToken).safeTransfer(pending.maker, pending.notionalQuote);
+            IERC20(pending.baseToken).safeTransfer(pending.taker, pending.sizeBase);
+        }
+        emit FillVoided(fillId_, quota.riskOf(pending.maker).voidAfterTime);
     }
 
     function _quoteHash(FlynchTypes.Quote calldata quote_) internal pure returns (bytes32) {

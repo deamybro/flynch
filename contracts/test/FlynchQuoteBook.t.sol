@@ -11,6 +11,7 @@ contract FlynchQuoteBookTest is Test {
     uint256 internal constant MAKER_KEY = 0xA11CE;
     address internal maker;
     address internal taker = makeAddr("taker");
+    address internal control = makeAddr("control");
 
     DemoToken internal kETH;
     DemoToken internal kUSD;
@@ -24,6 +25,7 @@ contract FlynchQuoteBookTest is Test {
         quota = new FlynchQuota(address(this));
         quoteBook = new FlynchQuoteBook(quota, 5 seconds);
         quota.setQuoteBook(address(quoteBook));
+        quota.setControl(control);
 
         vm.prank(maker);
         quoteBook.registerMaker(new address[](0));
@@ -86,6 +88,63 @@ contract FlynchQuoteBookTest is Test {
         vm.expectPartialRevert(FlynchQuoteBook.InvalidSignature.selector);
         vm.prank(taker);
         quoteBook.fill(quote, abi.encodePacked(r, s, v), quote.sizeBase);
+    }
+
+    function testReservationBlocksCapacityAndCancelReleasesIt() external {
+        quota.configureLocalAllocation(maker, 20_000 ether);
+        vm.prank(maker);
+        quoteBook.reserveQuote(10, 12_000 ether);
+        assertEq(quota.riskOf(maker).reserved, 12_000 ether);
+        assertEq(quota.available(maker), 8_000 ether);
+
+        vm.prank(maker);
+        quoteBook.cancelQuote(10);
+        assertEq(quota.riskOf(maker).reserved, 0);
+        assertEq(quota.available(maker), 20_000 ether);
+    }
+
+    function testReservedQuoteConvertsToExposureAndReleasesRemainder() external {
+        quota.configureLocalAllocation(maker, 20_000 ether);
+        vm.prank(maker);
+        quoteBook.reserveQuote(11, 10_000 ether);
+        FlynchTypes.Quote memory quote = _quote(5 ether, 1_000 ether, 11);
+        bytes memory signature = _sign(quote);
+
+        vm.prank(taker);
+        quoteBook.fill(quote, signature, quote.sizeBase);
+
+        assertEq(quota.riskOf(maker).used, 5_000 ether);
+        assertEq(quota.riskOf(maker).reserved, 0);
+    }
+
+    function testPostTriggerFillCanBeVoidedAndRefunded() external {
+        quota.configureLocalAllocation(maker, 20_000 ether);
+        uint256 triggerTime = block.timestamp;
+        vm.warp(block.timestamp + 1);
+        FlynchTypes.Quote memory quote = _quote(10 ether, 1_000 ether, 12);
+        bytes memory signature = _sign(quote);
+        uint256 makerBaseBefore = kETH.balanceOf(maker);
+        uint256 takerQuoteBefore = kUSD.balanceOf(taker);
+
+        vm.prank(taker);
+        bytes32 fillId = quoteBook.fill(quote, signature, quote.sizeBase);
+
+        vm.prank(control);
+        quota.setState(
+            maker,
+            FlynchTypes.MakerState.Restricted,
+            uint64(block.timestamp + 30 seconds),
+            1,
+            5_000 ether,
+            triggerTime
+        );
+        quoteBook.voidFill(fillId);
+
+        assertEq(kETH.balanceOf(maker), makerBaseBefore);
+        assertEq(kUSD.balanceOf(taker), takerQuoteBefore);
+        assertEq(quota.riskOf(maker).used, 0);
+        (,,,,,,,,, bool voided) = quoteBook.fills(fillId);
+        assertTrue(voided);
     }
 
     function _quote(uint256 sizeBase_, uint256 price_, uint256 nonce_)

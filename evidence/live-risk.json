@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-05",
+  "maker": "0x6478d2D4B2F21575555cc8930f36C7efcda407D7",
+  "fill": {
+    "chainId": 84532,
+    "transactionHash": "0x2e98cc46c79b40293d4b8188f99fd4748caebae9340789f65efe710a433d0271",
+    "fillId": "0x864878c64e6609d9d4ce1322fd6208c5c9c6c838fd45d37e4a4804822323ed2a",
+    "notionalKusd": 55000
+  },
+  "commandId": "0xfbc8866290afd7313403deb580ab0153696c68160789f0e62e7fadc9bad3fa26",
+  "acknowledgements": {
+    "base": "0x831462effd66dd117291aea9943b6d4c380aee97a79685001b781dbab47239f4",
+    "unichain": "0xf4596ffa84ca4b9348aee0caa5b69a3ab6c1e3b8bfc4558c21f01865612407b0"
+  },
+  "priceMove": "0xf62053705baafc94f6fe76d9c1923f4e63e6831f1de264e0792af8ac9b446575",
+  "unichainRestrictedState": { "epoch": 3, "maxFillKusd": 5000 },
+  "rejectedFill": { "notionalKusd": 6000, "errorSelector": "0x3a0d2526", "transactionHash": null }
+}
