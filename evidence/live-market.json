@@ -1,0 +1,39 @@
+{
+  "capturedAt": "2026-12-05T19:22:46Z",
+  "marketId": "0xecdbb95a3bd064161974431062a18ea7d0690090c037803c4149172c48d07ab1",
+  "watchChainId": 1301,
+  "deadline": 1796485699,
+  "deadlineUtc": "2026-12-05T15:48:19Z",
+  "settlement": {
+    "mechanism": "permissionless deadline fallback",
+    "outcome": false,
+    "eventTime": 1796485699,
+    "reactiveDecisionCloseProven": false
+  },
+  "baseSepolia": {
+    "chainId": 84532,
+    "market": "0x47d985839CD603362C0bbe149eBA3497B30D7355",
+    "totalYesKusd": 200,
+    "totalNoKusd": 0,
+    "settleTransaction": "0xe4f2a88a397238f5e178a0c5fec38f0152a63a9297c5d7c31648b2625506d7e0",
+    "settledAt": "2026-12-05T19:21:42Z",
+    "claimTransaction": "0x20185654f627b02bbb5ae82d8c4915c323a2cbb48ea38f9594d51ba031c9d90a",
+    "claimedKusd": 200
+  },
+  "unichainSepolia": {
+    "chainId": 1301,
+    "market": "0x8608AD336984FA34f010680349dcEe5FEa90e238",
+    "totalYesKusd": 0,
+    "totalNoKusd": 100,
+    "settleTransaction": "0x407f864a9d6eb316324a699dd9b79e93faefd888d0ca1b9c52a0f8fbe0f8bffa",
+    "settledAt": "2026-12-05T19:21:46Z",
+    "claimTransaction": "0x822fd088bd2114de62bc08750651063d070e90bbec6762b6011c6449b529d83d",
+    "claimedKusd": 100
+  },
+  "claimant": "0x6478d2D4B2F21575555cc8930f36C7efcda407D7",
+  "notes": [
+    "Both mirrored markets closed with the same NO outcome and deadline event time.",
+    "Base had no stake on the winning side, so its no-winner branch returned each bettor's valid stake.",
+    "This evidence proves live mirrored deadline settlement and claims, not a live Reactive decision callback."
+  ]
+}

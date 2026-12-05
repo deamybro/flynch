@@ -38,3 +38,20 @@ fill simulation reverted with selector `0x3a0d2526`, exactly
 
 Dashboard: `https://web-three-ochre-45.vercel.app`
 
+## Live mirrored outcome-market settlement
+
+Market `0xecdbb95a3bd064161974431062a18ea7d0690090c037803c4149172c48d07ab1`
+was created and funded on Base Sepolia and Unichain Sepolia with a shared deadline. The live
+Reactive decision close was not observed before that deadline, so the permissionless liveness
+fallback settled both copies to NO using the deadline as the event time.
+
+| Step | Chain | Transaction | Result |
+|---|---|---|---|
+| Deadline settlement | Base Sepolia | `0xe4f2a88a397238f5e178a0c5fec38f0152a63a9297c5d7c31648b2625506d7e0` | Closed NO; 200 kUSD YES / 0 NO |
+| Claim | Base Sepolia | `0x20185654f627b02bbb5ae82d8c4915c323a2cbb48ea38f9594d51ba031c9d90a` | 200 kUSD returned by the no-winner rule |
+| Deadline settlement | Unichain Sepolia | `0x407f864a9d6eb316324a699dd9b79e93faefd888d0ca1b9c52a0f8fbe0f8bffa` | Closed NO; 0 YES / 100 kUSD NO |
+| Claim | Unichain Sepolia | `0x822fd088bd2114de62bc08750651063d070e90bbec6762b6011c6449b529d83d` | 100 kUSD paid |
+
+This proves live mirrored deadline settlement and claims. It does **not** promote the Reactive
+decision-close or post-event-refund path to live-proven status; those remain locally proven.
+

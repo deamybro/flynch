@@ -98,4 +98,15 @@
 - Verification after the UI expansion: `forge test -q`, bot `tsc --noEmit`, dashboard typecheck,
   and production `next build` pass.
 
+## 2026-12-05 — Outcome-market deadline settlement
+
+- The tracked mirrored market remained open after its shared deadline; the earlier decision event
+  did not produce observable close callbacks before expiry.
+- Executed the permissionless `settleNoAfterDeadline` liveness path on Base Sepolia and Unichain
+  Sepolia. Both contracts closed with outcome NO and the exact shared deadline as `eventTime`.
+- Successfully claimed 200 kUSD on Base through the no-winner refund branch and 100 kUSD on
+  Unichain as the winning NO stake.
+- Added `evidence/live-market.json` with the four successful live transaction hashes. The live
+  evidence is explicitly labelled as deadline fallback; Reactive decision close remains pending.
+
 
