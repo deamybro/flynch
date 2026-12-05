@@ -81,4 +81,21 @@
   `https://web-three-ochre-45.vercel.app` and verified an anonymous HTTP 200 response containing
   the expected FLYNCH page title.
 
+## 2026-12-05 — Product console and live-market recovery
+
+- Replaced the read-only dashboard with an interactive console for wallet connection, demo kUSD
+  faucet and approval, mirrored-market betting and claims, maker registration, and quote
+  reservation/cancellation. Live risk and market reads remain sourced from the deployed contracts.
+- Added a reproducible `bots/src/live-market.ts` runner that creates the same market on Base and
+  Unichain, waits for Reactive tracking, places honest bets, emits the deciding event, races a late
+  bet, verifies both close callbacks and the refund, and writes transaction evidence only after all
+  checks pass.
+- The first market attempt exposed an operational failure: the Desk had `0.011493 lREACT` debt and
+  was inactive. Funding through Omni `depositTo(address)` cleared the debt; direct contract balance
+  alone had not done so. The Watchdog was also topped up through `depositTo`.
+- A later tracked market proved that dynamic market creation reached the Desk, but the decision
+  close is still pending live verification. No close/refund claim has been promoted to `CLAIMS.md`.
+- Verification after the UI expansion: `forge test -q`, bot `tsc --noEmit`, dashboard typecheck,
+  and production `next build` pass.
+
 
