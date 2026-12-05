@@ -77,5 +77,8 @@
 - Added a production-building Next.js dashboard, TypeScript maker/attacker/late-bettor bots, and a
   reproducible 60-runs-per-variant simulation benchmark. The benchmark is not labelled as live.
 - Verification: `forge test -q`, dashboard `next build`, and bot `tsc --noEmit` all pass.
+- Deployed the dashboard to Vercel production at
+  `https://web-three-ochre-45.vercel.app` and verified an anonymous HTTP 200 response containing
+  the expected FLYNCH page title.
 
 

@@ -6,6 +6,8 @@ be restricted and voided without making safety depend on callback speed.
 
 Owner: [deamybro](https://github.com/deamybro)
 
+Live dashboard: [web-three-ochre-45.vercel.app](https://web-three-ochre-45.vercel.app)
+
 ## Current status
 
 P0 and P1 are implemented and deployed. A live 55k Base fill crossed the Desk's 50k rolling
