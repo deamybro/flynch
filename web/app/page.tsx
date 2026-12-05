@@ -75,7 +75,7 @@ export default function Home() {
   }
 
   const action = (label: string, task: () => Promise<void>) => async () => { try { await task(); } catch (error) { setStatus(error instanceof Error ? error.message : `${label} failed`); } };
-  const marketSummary = useMemo(() => Object.values(markets).some((item) => item?.closed) ? "Closed by Reactive" : "Open · watching Unichain decision", [markets]);
+  const marketSummary = useMemo(() => Object.values(markets).some((item) => item?.closed) ? "Closed onchain · claims enabled" : "Open · watching Unichain decision", [markets]);
 
   return <main>
     <nav><div className="mark">FLYNCH<span>.</span></div><div className="navActions"><span className="network"><i/> Reactive Omni live</span><button className="wallet" onClick={() => void connect()}>{account ? short(account) : "Connect wallet"}</button></div></nav>
